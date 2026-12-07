@@ -49,7 +49,7 @@ class TeacherProfileController extends Controller
         return view('profile.edit', compact('teacher'));
     }
 
-    // UPDATE (Proses): Menyimpan perubahan data
+    // UPDATE (Proses): Menyimpan perubahanz data
     public function update(Request $request, $id)
     {
         $teacher = Teacher::findOrFail($id);
