@@ -9,41 +9,35 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // Tampilkan halaman register
     public function showRegister()
     {
         return view('auth.register');
     }
 
-    // Proses register
     public function register(Request $request)
     {
-        // Validasi input; role hanya boleh 'guru'
         $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
-            'password' => 'required|min:6|confirmed', // cocok dengan input password_confirmation
-            'role'     => 'required|in:guru',
+            'password' => 'required|min:6|confirmed',
+            'role'     => 'required|in:guru,siswa',
         ]);
 
-        // Simpan user baru, password di-hash dulu
         User::create([
             'name'     => $request->name,
             'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => 'guru',
+            'role'     => $request->role,
         ]);
 
         return redirect()->route('login')->with('success', 'Registrasi berhasil, silakan login.');
     }
 
-    // Tampilkan halaman login
     public function showLogin()
     {
         return view('auth.login');
     }
 
-    // Proses login
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -51,26 +45,24 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        // Cek email & password
         if (Auth::attempt($credentials)) {
-
-            // Cek role: hanya guru yang boleh masuk
-            if (Auth::user()->role !== 'guru') {
-                Auth::logout();
-                return back()->withErrors(['email' => 'Akses ditolak. Hanya akun Guru yang bisa login.'])->withInput();
-            }
-
-            // Buat session baru (keamanan, mencegah session fixation)
             $request->session()->regenerate();
 
-            return redirect()->route('dashboard');
+            if (Auth::user()->role === 'guru') {
+                return redirect()->route('dashboard');
+            }
+
+            if (Auth::user()->role === 'siswa') {
+                return redirect()->route('siswa.dashboard');
+            }
+
+            Auth::logout();
+            return back()->withErrors(['email' => 'Role pengguna tidak valid.'])->withInput();
         }
 
-        // Email / password salah
         return back()->withErrors(['email' => 'Email atau password salah.'])->withInput();
     }
 
-    // Logout
     public function logout(Request $request)
     {
         Auth::logout();

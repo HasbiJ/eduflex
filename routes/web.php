@@ -41,3 +41,29 @@ Route::middleware(['auth', 'guru'])->group(function () {
     // Anggota 3: Route::resource('attendance', AttendanceController::class);
     // Route::get('/schedule', [ScheduleController::class, 'index']);
 });
+
+// ===== Route Logout untuk semua user yang sudah login =====
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+// ===== Route khusus SISWA (harus login + role siswa) =====
+Route::middleware(['auth', 'siswa'])
+    ->prefix('siswa')
+    ->name('siswa.')
+    ->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\Siswa\StudentDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/subjects', [\App\Http\Controllers\Siswa\StudentSubjectController::class, 'index'])->name('subjects.index');
+        Route::get('/subjects/{subject}', [\App\Http\Controllers\Siswa\StudentSubjectController::class, 'show'])->name('subjects.show');
+
+        // 1. CRUD LENGKAP PROFIL SISWA
+        Route::resource('profile', \App\Http\Controllers\Siswa\StudentProfileController::class);
+
+        // 2. CRUD LENGKAP PENGUMPULAN TUGAS SISWA
+        Route::resource('submissions', \App\Http\Controllers\Siswa\StudentTaskController::class);
+
+        // 3. CRUD LENGKAP VIDEO & KOMENTAR SISWA
+        Route::get('/learning-videos', [\App\Http\Controllers\Siswa\VideoCommentController::class, 'index'])->name('videos.index');
+        Route::get('/learning-videos/{learningVideo}', [\App\Http\Controllers\Siswa\VideoCommentController::class, 'show'])->name('videos.show');
+        Route::resource('video-comments', \App\Http\Controllers\Siswa\VideoCommentController::class)->only(['store', 'edit', 'update', 'destroy']);
+    });

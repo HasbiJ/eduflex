@@ -6,13 +6,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
-    // kolom yang boleh diisi lewat User::create()
     protected $fillable = ['name', 'email', 'password', 'role'];
 
     protected $hidden = ['password', 'remember_token'];
 
-    // PENTING: cast 'password' => 'hashed' sengaja DIHAPUS,
-    // karena kita sudah memakai Hash::make() manual (kalau tidak, password ter-hash dua kali dan login gagal)
     public function teacher()
     {
         return $this->hasOne(Teacher::class);
@@ -21,5 +18,21 @@ class User extends Authenticatable
     public function learningVideos()
     {
         return $this->hasMany(LearningVideo::class);
+    }
+
+    // Relasi khusus Siswa
+    public function student()
+    {
+        return $this->hasOne(Student::class);
+    }
+
+    public function taskSubmissions()
+    {
+        return $this->hasMany(TaskSubmission::class);
+    }
+
+    public function videoComments()
+    {
+        return $this->hasMany(VideoComment::class);
     }
 }
