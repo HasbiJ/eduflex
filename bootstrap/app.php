@@ -12,11 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // alias supaya bisa dipanggil di route dengan 'guru'
-        $middleware->alias([
-            'guru' => \App\Http\Middleware\GuruMiddleware::class,
-        ]);
-    })
+    $middleware->alias([
+        'guru' => \App\Http\Middleware\GuruMiddleware::class,
+        'guru.api' => \App\Http\Middleware\EnsureGuruApi::class,
+    ]);
+})
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
