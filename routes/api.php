@@ -1,48 +1,63 @@
+
 <?php
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\Guru\LearningVideoApiController;
 use App\Http\Controllers\Api\Guru\MaterialApiController;
 use App\Http\Controllers\Api\Guru\AssignmentApiController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// LOGIN API
+Route::post('/login', [AuthApiController::class, 'login']);
 
-Route::middleware(['auth:sanctum', 'guru.api'])->group(function () {
+// ROUTE YANG MEMBUTUHKAN AUTENTIKASI
+Route::middleware('auth:sanctum')->group(function () {
 
-    // LEARNING VIDEO (sudah ada)
-    Route::apiResource(
-        'guru/learning-videos',
-        LearningVideoApiController::class
-    );
+    // INFORMASI USER
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
 
-    // MATERI PEMBELAJARAN
-    Route::get('/guru/materials', [
-        MaterialApiController::class, 'index'
-    ]);
+    // LOGOUT API
+    Route::post('/logout', [AuthApiController::class, 'logout']);
 
-    Route::post('/guru/materials', [
-        MaterialApiController::class, 'store'
-    ]);
+    // KHUSUS GURU
+    Route::middleware('guru.api')->group(function () {
 
-    Route::delete('/guru/materials/{id}', [
-        MaterialApiController::class, 'destroy'
-    ]);
+        // LEARNING VIDEO
+        Route::apiResource(
+            'guru/learning-videos',
+            LearningVideoApiController::class
+        );
 
-    // ASSIGNMENT / TUGAS
-    Route::get('/guru/assignments', [
-        AssignmentApiController::class, 'index'
-    ]);
+        // MATERI PEMBELAJARAN
+        Route::get('/guru/materials', [
+            MaterialApiController::class, 'index'
+        ]);
 
-    Route::post('/guru/assignments', [
-        AssignmentApiController::class, 'store'
-    ]);
+        Route::post('/guru/materials', [
+            MaterialApiController::class, 'store'
+        ]);
 
-    Route::delete('/guru/assignments/{id}', [
-        AssignmentApiController::class, 'destroy'
-    ]);
+        Route::delete('/guru/materials/{id}', [
+            MaterialApiController::class, 'destroy'
+        ]);
+
+        // ASSIGNMENT / TUGAS
+        Route::get('/guru/assignments', [
+            AssignmentApiController::class, 'index'
+        ]);
+
+        Route::post('/guru/assignments', [
+            AssignmentApiController::class, 'store'
+        ]);
+
+        Route::delete('/guru/assignments/{id}', [
+            AssignmentApiController::class, 'destroy'
+        ]);
+
+    });
 
 });
