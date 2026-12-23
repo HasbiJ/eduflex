@@ -40,6 +40,11 @@ Route::middleware('auth:sanctum')->group(function () {
             MaterialApiController::class, 'store'
         ]);
 
+        Route::put('/guru/materials/{id}', [
+            MaterialApiController::class, 'update'
+        ]);
+
+
         Route::delete('/guru/materials/{id}', [
             MaterialApiController::class, 'destroy'
         ]);
@@ -53,6 +58,10 @@ Route::middleware('auth:sanctum')->group(function () {
             AssignmentApiController::class, 'store'
         ]);
 
+        Route::put('/guru/assignments/{id}', [
+            AssignmentApiController::class, 'update'
+        ]);
+        
         Route::delete('/guru/assignments/{id}', [
             AssignmentApiController::class, 'destroy'
         ]);

@@ -53,6 +53,35 @@ class AssignmentApiController extends Controller
         ], 201);
     }
 
+    public function update(Request $request, $id)
+{
+    $validated = $request->validate([
+        'subject_id' => 'required|integer|exists:subjects,id',
+        'title' => 'required|string|max:255',
+        'description' => 'nullable|string',
+        'due_date' => 'nullable|date',
+    ]);
+
+    $assignment = Assignment::where('user_id', auth()->id())
+        ->findOrFail($id);
+
+    $subject = Subject::where('user_id', auth()->id())
+        ->findOrFail($validated['subject_id']);
+
+    $assignment->update([
+        'subject_id' => $subject->id,
+        'title' => $validated['title'],
+        'description' => $validated['description'] ?? null,
+        'due_date' => $validated['due_date'] ?? null,
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Tugas berhasil diperbarui',
+        'data' => $assignment
+    ], 200);
+}
+
     // DELETE: Menghapus tugas
     public function destroy($id)
     {

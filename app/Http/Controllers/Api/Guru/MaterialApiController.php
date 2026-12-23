@@ -53,6 +53,34 @@ class MaterialApiController extends Controller
         ], 201);
     }
 
+    public function update(Request $request, $id)
+{
+    $validated = $request->validate([
+        'subject_id' => 'required|integer|exists:subjects,id',
+        'title' => 'required|string|max:255',
+        'content' => 'nullable|string',
+    ]);
+
+    $material = SubjectPost::where('user_id', auth()->id())
+        ->where('type', 'module')
+        ->findOrFail($id);
+
+    $subject = Subject::where('user_id', auth()->id())
+        ->findOrFail($validated['subject_id']);
+
+    $material->update([
+        'subject_id' => $subject->id,
+        'title' => $validated['title'],
+        'content' => $validated['content'] ?? null,
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Materi berhasil diperbarui',
+        'data' => $material
+    ], 200);
+}
+
     // DELETE: Menghapus materi
     public function destroy($id)
     {
