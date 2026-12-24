@@ -1,0 +1,76 @@
+@extends('layouts.app')
+
+@section('title', 'Materi Pembelajaran')
+
+@section('content')
+
+<div class="max-w-6xl mx-auto px-6 py-10">
+
+    {{-- Header --}}
+    <div class="mb-8">
+        <a href="{{ route('subjects.show', $subject->id) }}"
+           class="text-sm text-blue-600 hover:underline">
+            ← Kembali ke Course
+        </a>
+
+        <h1 class="text-3xl font-bold mt-4">
+            Materi Pembelajaran
+        </h1>
+
+        <p class="text-gray-500 mt-2">
+            {{ $subject->name }} - {{ $subject->class_name }}
+        </p>
+    </div>
+
+    {{-- Daftar Materi --}}
+    <div class="space-y-4">
+
+        @forelse ($materials as $material)
+
+            <div class="bg-white border rounded-2xl p-6 shadow-sm">
+
+                <div class="flex items-start gap-4">
+
+                    <div class="text-3xl">📚</div>
+
+                    <div class="flex-1">
+
+                        <h2 class="text-xl font-bold">
+                            {{ $material->title }}
+                        </h2>
+
+                        <p class="text-sm text-gray-400 mt-1">
+                            {{ $material->created_at->format('d F Y') }}
+                        </p>
+
+                        <p class="text-gray-600 mt-3 whitespace-pre-line">
+                            {{ $material->content ?? 'Tidak ada deskripsi.' }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        @empty
+
+            <div class="bg-white border rounded-2xl p-10 text-center">
+                <div class="text-4xl mb-3">📖</div>
+
+                <h2 class="font-bold text-lg">
+                    Belum Ada Materi
+                </h2>
+
+                <p class="text-gray-500 text-sm mt-2">
+                    Materi untuk kelas ini belum tersedia.
+                </p>
+            </div>
+
+        @endforelse
+
+    </div>
+
+</div>
+
+@endsection

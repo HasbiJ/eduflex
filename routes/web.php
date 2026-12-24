@@ -24,6 +24,19 @@ Route::middleware(['auth', 'guru'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::resource('learning-videos', LearningVideoController::class);
+    Route::get('/courses', [SubjectController::class, 'courses'])
+        ->name('courses.index');
+            
+// Halaman fitur dalam Course
+Route::get('/courses/{id}/materials', [SubjectController::class, 'materials'])
+    ->name('courses.materials.index');
+
+Route::get('/courses/{id}/assignments', [SubjectController::class, 'assignments'])
+    ->name('courses.assignments.index');
+
+Route::get('/courses/{id}/learning-videos', [SubjectController::class, 'learningVideos'])
+    ->name('courses.learning-videos.index');
+
 
     // ==================================================
     // AREA KERJA ANGGOTA 1 : SUBJECTS

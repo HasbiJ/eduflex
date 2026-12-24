@@ -26,11 +26,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('guru.api')->group(function () {
 
         // LEARNING VIDEO
-        Route::apiResource(
-            'guru/learning-videos',
-            LearningVideoApiController::class
-        );
-
+Route::apiResource(
+    'guru/learning-videos',
+    LearningVideoApiController::class
+)->names([
+    'index' => 'api.guru.learning-videos.index',
+    'store' => 'api.guru.learning-videos.store',
+    'show' => 'api.guru.learning-videos.show',
+    'update' => 'api.guru.learning-videos.update',
+    'destroy' => 'api.guru.learning-videos.destroy',
+]);
         // MATERI PEMBELAJARAN
         Route::get('/guru/materials', [
             MaterialApiController::class, 'index'

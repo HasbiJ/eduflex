@@ -6,6 +6,7 @@ use App\Models\Subject;
 use App\Models\SubjectPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Assignment;
 
 class SubjectController extends Controller
 {
@@ -50,19 +51,41 @@ class SubjectController extends Controller
         return redirect()->route('subjects.index')->with('success', 'Kelas berhasil ditambahkan');
     }
 
-    // Tampilkan halaman kelas (banner + pengumuman/materi)
-    public function show($id)
-    {
-        $subject = Subject::findOrFail($id);
 
-        // semua kelas guru (untuk sidebar)
-        $subjects = Subject::where('user_id', Auth::id())->get();
+public function show($id)
+{
+    // Ambil kelas milik Guru yang sedang login
+    $subject = Subject::where('user_id', Auth::id())
+        ->findOrFail($id);
 
-        // semua postingan kelas ini, terbaru di atas
-        $posts = SubjectPost::where('subject_id', $id)->latest()->get();
+    // Ambil semua kelas Guru untuk sidebar
+    $subjects = Subject::where('user_id', Auth::id())->get();
 
-        return view('subjects.show', compact('subject', 'subjects', 'posts'));
-    }
+    // Ambil materi khusus kelas ini
+    $materials = SubjectPost::where('subject_id', $id)
+        ->where('type', 'module')
+        ->latest()
+        ->get();
+
+    // Ambil tugas khusus kelas ini
+    $assignments = Assignment::where('subject_id', $id)
+        ->latest()
+        ->get();
+
+    // Tetap ambil postingan lama agar halaman lama tidak error
+    $posts = SubjectPost::where('subject_id', $id)
+        ->latest()
+        ->get();
+
+    return view('subjects.show', compact(
+        'subject',
+        'subjects',
+        'posts',
+        'materials',
+        'assignments'
+    ));
+}
+
 
     // Tampilkan form edit kelas
     public function edit($id)
@@ -96,6 +119,74 @@ class SubjectController extends Controller
 
         return redirect()->route('subjects.show', $id)->with('success', 'Kelas berhasil diperbarui');
     }
+
+    public function courses()
+    {
+        $subjects = Subject::where('user_id', Auth::id())->get();
+
+        return view('courses.index', compact('subjects'));
+    }
+
+
+    public function materials($id)
+    {
+        // Pastikan kelas milik Guru yang sedang login
+        $subject = Subject::where('user_id', Auth::id())
+        ->findOrFail($id);
+
+        // Ambil materi berdasarkan kelas
+        $materials = SubjectPost::where('subject_id', $id)
+        ->where('user_id', Auth::id())
+        ->where('type', 'module')
+        ->latest()
+        ->get();
+
+    return view('courses.materials.index', compact(
+        'subject',
+        'materials'
+    ));
+}
+
+
+public function assignments($id)
+{
+    // Pastikan kelas milik Guru yang sedang login
+    $subject = Subject::where('user_id', Auth::id())
+        ->findOrFail($id);
+
+    // Ambil tugas berdasarkan kelas
+    $assignments = Assignment::where('subject_id', $id)
+        ->where('user_id', Auth::id())
+        ->latest()
+        ->get();
+
+    return view('courses.assignments.index', compact(
+        'subject',
+        'assignments'
+    ));
+}
+
+
+public function learningVideos($id)
+{
+    // Pastikan kelas milik Guru yang sedang login
+    $subject = Subject::where('user_id', Auth::id())
+        ->findOrFail($id);
+
+    // Ambil semua video milik Guru
+    $videos = Auth::user()
+        ->learningVideos()
+        ->latest()
+        ->get();
+
+    return view('courses.learning-videos.index', compact(
+        'subject',
+        'videos'
+    ));
+}
+
+
+
 
     // Hapus kelas (postingan ikut terhapus karena onDelete cascade)
     public function destroy($id)
