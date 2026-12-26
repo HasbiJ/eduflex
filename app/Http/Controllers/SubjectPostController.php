@@ -2,57 +2,99 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Subject;
 use App\Models\SubjectPost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class SubjectPostController extends Controller
 {
-    // Simpan postingan baru (news / module)
+    // Tampilkan form tambah materi
+    public function create($id)
+    {
+        $subject = Subject::where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        return view('courses.materials.create', compact('subject'));
+    }
+
+    // Tampilkan form edit materi
+    public function edit($id)
+    {
+        $material = SubjectPost::where('user_id', Auth::id())
+            ->where('type', 'module')
+            ->findOrFail($id);
+
+        $subject = Subject::where('user_id', Auth::id())
+            ->findOrFail($material->subject_id);
+
+        return view('courses.materials.edit', compact(
+            'material',
+            'subject'
+        ));
+    }
+
+    // Simpan materi baru
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'subject_id' => 'required|exists:subjects,id',
             'type'       => 'required|in:news,module',
-            'title'      => 'required',
-            'content'    => 'nullable',
+            'title'      => 'required|string|max:255',
+            'content'    => 'nullable|string',
         ]);
+
+        // Pastikan kelas milik Guru yang sedang login
+        $subject = Subject::where('user_id', Auth::id())
+            ->findOrFail($validated['subject_id']);
 
         SubjectPost::create([
-            'subject_id' => $request->subject_id,
+            'subject_id' => $subject->id,
             'user_id'    => Auth::id(),
-            'type'       => $request->type,
-            'title'      => $request->title,
-            // pakai input('content') karena nama "content" bentrok dengan properti bawaan Request
-            'content'    => $request->input('content'),
+            'type'       => $validated['type'],
+            'title'      => $validated['title'],
+            'content'    => $validated['content'] ?? null,
         ]);
 
-        return redirect()->back()->with('success', 'Postingan berhasil dibuat');
+        return redirect()
+            ->route('courses.materials.index', $subject->id)
+            ->with('success', 'Materi berhasil ditambahkan!');
     }
 
-    // Simpan perubahan postingan
+    // Simpan perubahan materi
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'type'      => 'required|in:news,module',
-            'title'     => 'required',
-            'content'   => 'nullable',
+        $validated = $request->validate([
+            'title'   => 'required|string|max:255',
+            'content' => 'nullable|string',
         ]);
 
-        $post = SubjectPost::findOrFail($id);
-        $post->type      = $request->type;
-        $post->title     = $request->title;
-        $post->content   = $request->input('content');
-        $post->save();
+        // Pastikan materi milik Guru yang sedang login
+        $material = SubjectPost::where('user_id', Auth::id())
+            ->where('type', 'module')
+            ->findOrFail($id);
 
-        return redirect()->back()->with('success', 'Postingan berhasil diperbarui');
+        $material->update([
+            'title'   => $validated['title'],
+            'content' => $validated['content'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('courses.materials.index', $material->subject_id)
+            ->with('success', 'Materi berhasil diperbarui!');
     }
 
-    // Hapus postingan
+    // Hapus materi
     public function destroy($id)
     {
-        SubjectPost::findOrFail($id)->delete();
+        // Pastikan materi milik Guru yang sedang login
+        $material = SubjectPost::where('user_id', Auth::id())
+            ->where('type', 'module')
+            ->findOrFail($id);
 
-        return redirect()->back()->with('success', 'Postingan berhasil dihapus');
+        $material->delete();
+
+        return redirect()->back()
+            ->with('success', 'Materi berhasil dihapus!');
     }
 }
