@@ -188,4 +188,66 @@ Route::middleware(['auth', 'guru'])->group(function () {
 
     Route::resource('profile', TeacherProfileController::class);
 
+
 });
+
+// =====================================
+// ROUTE TAMBAHAN KHUSUS SISWA
+// =====================================
+
+Route::middleware(['auth', 'siswa'])
+    ->prefix('siswa')
+    ->name('siswa.')
+    ->group(function () {
+
+        // Dashboard Siswa
+        Route::get('/dashboard', [
+            \App\Http\Controllers\Siswa\StudentDashboardController::class,
+            'index'
+        ])->name('dashboard');
+
+        // Mata Pelajaran
+        Route::get('/subjects', [
+            \App\Http\Controllers\Siswa\StudentSubjectController::class,
+            'index'
+        ])->name('subjects.index');
+
+        Route::get('/subjects/{subject}', [
+            \App\Http\Controllers\Siswa\StudentSubjectController::class,
+            'show'
+        ])->name('subjects.show');
+
+        // CRUD Profil Siswa
+        Route::resource(
+            'profile',
+            \App\Http\Controllers\Siswa\StudentProfileController::class
+        );
+
+        // CRUD Pengumpulan Tugas
+        Route::resource(
+            'submissions',
+            \App\Http\Controllers\Siswa\StudentTaskController::class
+        );
+
+        // Learning Videos Siswa
+        Route::get('/learning-videos', [
+            \App\Http\Controllers\Siswa\VideoCommentController::class,
+            'index'
+        ])->name('videos.index');
+
+        Route::get('/learning-videos/{learningVideo}', [
+            \App\Http\Controllers\Siswa\VideoCommentController::class,
+            'show'
+        ])->name('videos.show');
+
+        // CRUD Komentar Video
+        Route::resource(
+            'video-comments',
+            \App\Http\Controllers\Siswa\VideoCommentController::class
+        )->only([
+            'store',
+            'edit',
+            'update',
+            'destroy'
+        ]);
+    });

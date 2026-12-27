@@ -6,90 +6,90 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
-    // Tampilkan halaman register
     public function showRegister()
     {
         return view('auth.register');
     }
 
-    // Proses register
     public function register(Request $request)
     {
-        // Validasi input; daftar sebagai admin wajib pakai kode rahasia
+        // Validasi input registrasi
         $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
-            'password' => 'required|min:6|confirmed', // cocok dengan input password_confirmation
-            'role'     => 'required|in:guru,siswa,admin',
-            'kode_admin' => ['exclude_unless:role,admin', 'required', \Illuminate\Validation\Rule::in([config('app.admin_code')])],
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:6|confirmed',
+            'role' => 'required|in:guru,siswa,admin',
+            'kode_admin' => [
+                'exclude_unless:role,admin',
+                'required',
+                Rule::in([config('app.admin_code')])
+            ],
         ], [
             'kode_admin.required' => 'Kode admin wajib diisi.',
-            'kode_admin.in'       => 'Kode admin salah.',
+            'kode_admin.in' => 'Kode admin salah.',
         ]);
 
-        // Simpan user baru, password di-hash dulu
         User::create([
-            'name'     => $request->name,
-            'email'    => $request->email,
+            'name' => $request->name,
+            'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => $request->role,
+            'role' => $request->role,
         ]);
 
-        return redirect()->route('login')->with('success', 'Registrasi berhasil, silakan login.');
+        return redirect()->route('login')
+            ->with('success', 'Registrasi berhasil, silakan login.');
     }
 
-    // Tampilkan halaman login
     public function showLogin()
     {
         return view('auth.login');
     }
 
-    // Proses login
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => 'required|email',
+            'email' => 'required|email',
             'password' => 'required',
         ]);
 
-        // Cek email & password
         if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
 
+            // Admin masuk ke halaman pengelolaan pengguna
             if (Auth::user()->role === 'admin') {
-                $request->session()->regenerate();
-
                 return redirect()->route('admin.users.index');
             }
 
-            if (Auth::user()->role === 'siswa') {
-                $request->session()->regenerate();
+            // Guru masuk ke dashboard
+            if (Auth::user()->role === 'guru') {
+                return redirect()->route('dashboard');
+            }
 
+            // Siswa masuk ke halaman jadwal
+            if (Auth::user()->role === 'siswa') {
                 return redirect()->route('siswa.jadwal');
             }
 
-            // Cek role: hanya guru yang boleh masuk
-            if (Auth::user()->role !== 'guru') {
-                Auth::logout();
-                return back()->withErrors(['email' => 'Akses ditolak. Hanya akun Guru dan Admin yang bisa login.'])->withInput();
-            }
+            Auth::logout();
 
-            // Buat session baru (keamanan, mencegah session fixation)
-            $request->session()->regenerate();
-
-            return redirect()->route('dashboard');
+            return back()->withErrors([
+                'email' => 'Role pengguna tidak valid.'
+            ])->withInput();
         }
 
-        // Email / password salah
-        return back()->withErrors(['email' => 'Email atau password salah.'])->withInput();
+        return back()->withErrors([
+            'email' => 'Email atau password salah.'
+        ])->withInput();
     }
 
-    // Logout
     public function logout(Request $request)
     {
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

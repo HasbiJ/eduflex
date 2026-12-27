@@ -28,6 +28,12 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
     })
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'guru'  => \App\Http\Middleware\GuruMiddleware::class, // sesuaikan nama class middleware guru milikmu
+            'siswa' => \App\Http\Middleware\EnsureUserIsSiswa::class,
+        ]);
+    })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
