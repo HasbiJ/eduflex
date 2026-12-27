@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Controller;
+use App\Models\Assignment;
 use App\Models\LearningVideo;
 use App\Models\Subject;
-use App\Models\Task;
 use App\Models\TaskSubmission;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,7 +18,7 @@ class StudentDashboardController extends Controller
 
         $subjects = Subject::with('user')->latest()->take(3)->get();
         $totalSubjects = Subject::count();
-        $totalTasks = Task::count();
+        $totalTasks = Assignment::count();
         $submittedTasks = TaskSubmission::where('user_id', $user->id)->count();
         $totalVideos = LearningVideo::count();
 

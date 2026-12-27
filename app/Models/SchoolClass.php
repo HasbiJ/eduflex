@@ -17,4 +17,9 @@ class SchoolClass extends Model
     {
         return $this->hasMany(User::class)->where('role', 'siswa');
     }
+
+    public function schedules()
+{
+    return $this->hasMany(Schedule::class);
+}
 }

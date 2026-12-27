@@ -27,12 +27,12 @@
 
     <div class="card">
         <h3 style="margin-bottom: 12px;">Daftar Tugas Kelas Ini</h3>
-        @forelse($subject->tasks as $task)
+        @forelse($subject->assignments as $task)
             <div style="padding: 12px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:10px;">
                 <h4>{{ $task->title }}</h4>
                 <p style="font-size:13px; color:#4b5563; margin: 6px 0;">{{ $task->description }}</p>
-                <p style="font-size:12px; color:#dc2626; margin-bottom:10px;">Deadline: {{ $task->deadline ?? '-' }}</p>
-                <a href="{{ route('siswa.submissions.create', ['task_id' => $task->id]) }}" class="btn btn-primary btn-sm">Kumpulkan Tugas</a>
+                <p style="font-size:12px; color:#dc2626; margin-bottom:10px;">Deadline: {{ $task->due_date ?? '-' }}</p>
+                <a href="{{ route('siswa.submissions.create', ['assignment_id' => $task->id]) }}" class="btn btn-primary btn-sm">Kumpulkan Tugas</a>
             </div>
         @empty
             <p style="color:#6b7280;">Belum ada tugas pada mata pelajaran ini.</p>

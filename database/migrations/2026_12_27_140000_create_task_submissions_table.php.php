@@ -10,12 +10,20 @@ return new class extends Migration
     {
         Schema::create('task_submissions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('task_id')->constrained('tasks')->onDelete('cascade');
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+
+            $table->foreignId('assignment_id')
+                ->constrained('assignments')
+                ->cascadeOnDelete();
+
+            $table->foreignId('user_id')
+                ->constrained('users')
+                ->cascadeOnDelete();
+
             $table->string('file_path');
             $table->text('note')->nullable();
-            $table->string('status')->default('Dikumpulkan'); // Dikumpulkan / Dinilai
+            $table->string('status')->default('Dikumpulkan');
             $table->integer('score')->nullable();
+
             $table->timestamps();
         });
     }

@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="page-header">
-    <h2 class="page-title">Edit Pengumpulan: {{ $submission->task->title }}</h2>
+    <h2 class="page-title">Edit Pengumpulan: {{ $submission->assignment->title }}</h2>
     <a href="{{ route('siswa.submissions.index') }}" class="btn btn-secondary">Kembali</a>
 </div>
 
@@ -11,6 +11,7 @@
     <form action="{{ route('siswa.submissions.update', $submission->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
+
         <div class="form-group">
             <label>Ganti File Jawaban (Kosongkan jika tetap menggunakan file lama)</label>
             <input type="file" name="file_path" class="form-control">

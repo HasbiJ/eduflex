@@ -12,10 +12,10 @@
         @csrf
         <div class="form-group">
             <label>Pilih Tugas *</label>
-            <select name="task_id" class="form-control" required>
+            <select name="assignment_id" class="form-control" required>
                 <option value="">-- Pilih Tugas --</option>
                 @foreach($tasks as $task)
-                    <option value="{{ $task->id }}" {{ (old('task_id', $selectedTaskId) == $task->id) ? 'selected' : '' }}>
+                    <option value="{{ $task->id }}" {{ (old('assignment_id', $selectedAssignmentId) == $task->id) ? 'selected' : '' }}>
                         [{{ $task->subject->name ?? '-' }}] {{ $task->title }}
                     </option>
                 @endforeach

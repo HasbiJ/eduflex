@@ -10,12 +10,12 @@ class StudentSubjectController extends Controller
     public function index()
     {
         $subjects = Subject::with('user')->latest()->get();
-        return view('siswa.subjects.index', compact('subjects'));
+        return view('siswa.subjects.index', compact('subjects'));   
     }
 
     public function show(Subject $subject)
     {
-        $subject->load(['user', 'posts', 'tasks']);
+        $subject->load(['user', 'posts', 'assignments']);
         return view('siswa.subjects.show', compact('subject'));
     }
 }

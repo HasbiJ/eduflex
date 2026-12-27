@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class TaskSubmission extends Model
 {
     protected $fillable = [
-        'task_id',
+        'assignment_id',
         'user_id',
         'file_path',
         'note',
@@ -15,9 +15,9 @@ class TaskSubmission extends Model
         'score',
     ];
 
-    public function task()
+    public function assignment()
     {
-        return $this->belongsTo(Task::class);
+        return $this->belongsTo(Assignment::class);
     }
 
     public function user()

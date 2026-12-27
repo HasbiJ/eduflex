@@ -85,21 +85,31 @@ Route::middleware('auth:sanctum')->group(function () {
     // ======================================
     // API KHUSUS SISWA
     // ======================================
-    Route::prefix('siswa')->group(function () {
+    Route::middleware('siswa.api')
+        ->prefix('siswa')
+        ->group(function () {
 
         // Logout khusus Siswa
         Route::post('/logout', function (Request $request) {
-            $request->user()->currentAccessToken()->delete();
+            $token = $request->user()->currentAccessToken();
+
+            if ($token) {
+                $token->delete();
+            }
 
             return response()->json([
                 'message' => 'Logout berhasil'
             ]);
         });
 
-        // CRUD 1: Profil Siswa
+        // ==================================
+        // CRUD 1: PROFIL SISWA
+        // ==================================
 
         Route::get('/profile', function (Request $request) {
-            return response()->json($request->user()->student);
+            return response()->json(
+                $request->user()->student
+            );
         });
 
         Route::post('/profile', function (Request $request) {
@@ -113,7 +123,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
             $data['user_id'] = $request->user()->id;
 
-            return response()->json(Student::create($data), 201);
+            return response()->json(
+                Student::create($data),
+                201
+            );
         });
 
         Route::put('/profile/{student}', function (
@@ -121,7 +134,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Student $student
         ) {
             if ($student->user_id !== $request->user()->id) {
-                return response()->json(['message' => 'Forbidden'], 403);
+                return response()->json([
+                    'message' => 'Forbidden'
+                ], 403);
             }
 
             $student->update($request->only([
@@ -140,7 +155,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Student $student
         ) {
             if ($student->user_id !== $request->user()->id) {
-                return response()->json(['message' => 'Forbidden'], 403);
+                return response()->json([
+                    'message' => 'Forbidden'
+                ], 403);
             }
 
             $student->delete();
@@ -150,11 +167,14 @@ Route::middleware('auth:sanctum')->group(function () {
             ]);
         });
 
-        // CRUD 2: Pengumpulan Tugas
+        // ==================================
+        // CRUD 2: PENGUMPULAN TUGAS
+        // Menggunakan tabel assignments
+        // ==================================
 
         Route::get('/submissions', function (Request $request) {
             return response()->json(
-                TaskSubmission::with('task.subject')
+                TaskSubmission::with('assignment.subject')
                     ->where('user_id', $request->user()->id)
                     ->get()
             );
@@ -162,10 +182,24 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::post('/submissions', function (Request $request) {
             $data = $request->validate([
-                'task_id' => 'required|exists:tasks,id',
+                'assignment_id' => 'required|exists:assignments,id',
                 'file_path' => 'required|file|mimes:pdf,doc,docx,zip,jpg,png|max:5120',
-                'note' => 'nullable|string',
+                'note' => 'nullable|string|max:500',
             ]);
+
+            // Cegah pengumpulan ganda
+            $alreadySubmitted = TaskSubmission::where(
+                'assignment_id',
+                $data['assignment_id']
+            )
+                ->where('user_id', $request->user()->id)
+                ->exists();
+
+            if ($alreadySubmitted) {
+                return response()->json([
+                    'message' => 'Anda sudah mengumpulkan tugas ini.'
+                ], 422);
+            }
 
             $path = $request->file('file_path')->store(
                 'submissions',
@@ -173,7 +207,7 @@ Route::middleware('auth:sanctum')->group(function () {
             );
 
             $submission = TaskSubmission::create([
-                'task_id' => $data['task_id'],
+                'assignment_id' => $data['assignment_id'],
                 'user_id' => $request->user()->id,
                 'file_path' => $path,
                 'note' => $data['note'] ?? null,
@@ -188,8 +222,13 @@ Route::middleware('auth:sanctum')->group(function () {
             TaskSubmission $submission
         ) {
             if ($submission->user_id !== $request->user()->id) {
-                return response()->json(['message' => 'Forbidden'], 403);
+                return response()->json([
+                    'message' => 'Forbidden'
+                ], 403);
             }
+
+            \Illuminate\Support\Facades\Storage::disk('public')
+                ->delete($submission->file_path);
 
             $submission->delete();
 
@@ -198,7 +237,9 @@ Route::middleware('auth:sanctum')->group(function () {
             ]);
         });
 
-        // CRUD 3: Komentar Video
+        // ==================================
+        // CRUD 3: KOMENTAR VIDEO
+        // ==================================
 
         Route::get('/video-comments', function (Request $request) {
             return response()->json(
@@ -227,7 +268,9 @@ Route::middleware('auth:sanctum')->group(function () {
             VideoComment $videoComment
         ) {
             if ($videoComment->user_id !== $request->user()->id) {
-                return response()->json(['message' => 'Forbidden'], 403);
+                return response()->json([
+                    'message' => 'Forbidden'
+                ], 403);
             }
 
             $videoComment->update(
@@ -244,7 +287,9 @@ Route::middleware('auth:sanctum')->group(function () {
             VideoComment $videoComment
         ) {
             if ($videoComment->user_id !== $request->user()->id) {
-                return response()->json(['message' => 'Forbidden'], 403);
+                return response()->json([
+                    'message' => 'Forbidden'
+                ], 403);
             }
 
             $videoComment->delete();

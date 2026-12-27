@@ -27,4 +27,9 @@ class Assignment extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function submissions()
+{
+    return $this->hasMany(TaskSubmission::class);
+}
 }
