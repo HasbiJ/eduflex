@@ -18,12 +18,16 @@ class AuthController extends Controller
     // Proses register
     public function register(Request $request)
     {
-        // Validasi input; role hanya boleh 'guru'
+        // Validasi input; daftar sebagai admin wajib pakai kode rahasia
         $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|min:6|confirmed', // cocok dengan input password_confirmation
-            'role'     => 'required|in:guru',
+            'role'     => 'required|in:guru,siswa,admin',
+            'kode_admin' => ['exclude_unless:role,admin', 'required', \Illuminate\Validation\Rule::in([config('app.admin_code')])],
+        ], [
+            'kode_admin.required' => 'Kode admin wajib diisi.',
+            'kode_admin.in'       => 'Kode admin salah.',
         ]);
 
         // Simpan user baru, password di-hash dulu
@@ -31,7 +35,7 @@ class AuthController extends Controller
             'name'     => $request->name,
             'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => 'guru',
+            'role'     => $request->role,
         ]);
 
         return redirect()->route('login')->with('success', 'Registrasi berhasil, silakan login.');
@@ -54,10 +58,22 @@ class AuthController extends Controller
         // Cek email & password
         if (Auth::attempt($credentials)) {
 
+            if (Auth::user()->role === 'admin') {
+                $request->session()->regenerate();
+
+                return redirect()->route('admin.users.index');
+            }
+
+            if (Auth::user()->role === 'siswa') {
+                $request->session()->regenerate();
+
+                return redirect()->route('siswa.jadwal');
+            }
+
             // Cek role: hanya guru yang boleh masuk
             if (Auth::user()->role !== 'guru') {
                 Auth::logout();
-                return back()->withErrors(['email' => 'Akses ditolak. Hanya akun Guru yang bisa login.'])->withInput();
+                return back()->withErrors(['email' => 'Akses ditolak. Hanya akun Guru dan Admin yang bisa login.'])->withInput();
             }
 
             // Buat session baru (keamanan, mencegah session fixation)

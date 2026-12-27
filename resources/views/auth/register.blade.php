@@ -8,7 +8,7 @@
 
 @section('content')
     <h1 class="text-5xl font-extrabold text-center">Welcome</h1>
-    <p class="text-gray-700 text-center mb-6">Create Teacher Account</p>
+    <p class="text-gray-700 text-center mb-6">Create Account</p>
 
     <form action="{{ route('register') }}" method="POST" class="space-y-3">
         @csrf
@@ -48,10 +48,18 @@
 
         <div>
             <label class="block text-sm font-bold mb-1">Role</label>
-            <select name="role" class="w-full bg-white border border-gray-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
-                <option value="guru" selected>Guru</option>
+            <select name="role" onchange="document.getElementById('kode').hidden = this.value !== 'admin'" class="w-full bg-white border border-gray-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+                @foreach (['guru' => 'Guru', 'siswa' => 'Siswa', 'admin' => 'Admin'] as $value => $label)
+                    <option value="{{ $value }}" @selected(old('role', 'guru') === $value)>{{ $label }}</option>
+                @endforeach
             </select>
             @error('role') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+        </div>
+
+        <div id="kode" @if (old('role') !== 'admin') hidden @endif>
+            <label class="block text-sm font-bold mb-1">Kode Admin</label>
+            <input type="password" name="kode_admin" class="w-full bg-white border border-gray-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300">
+            @error('kode_admin') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
         </div>
 
         <button type="submit" class="w-full mt-4 bg-white font-bold py-3 rounded-xl shadow-md hover:shadow-lg">Sign Up</button>

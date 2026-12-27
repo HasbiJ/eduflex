@@ -15,7 +15,15 @@ return Application::configure(basePath: dirname(__DIR__))
         // alias supaya bisa dipanggil di route dengan 'guru'
         $middleware->alias([
             'guru' => \App\Http\Middleware\GuruMiddleware::class,
+            'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
+
+        // user yang sudah login dan membuka /login diarahkan sesuai role
+        $middleware->redirectUsersTo(fn ($request) => match ($request->user()->role) {
+            'admin' => '/admin/users',
+            'siswa' => '/siswa/jadwal',
+            default => '/dashboard',
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
