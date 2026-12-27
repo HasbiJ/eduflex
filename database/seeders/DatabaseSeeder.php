@@ -10,18 +10,23 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Akun admin
+        User::firstOrCreate(['email' => 'admin@eduflex.com'], [
+            'name'     => 'Admin EduFlex',
+            'password' => Hash::make('password'),
+            'role'     => 'admin',
+        ]);
+
         // Akun guru utama
-        User::create([
+        User::firstOrCreate(['email' => 'rina@eduflex.com'], [
             'name'     => 'Bu Rina Wijaya',
-            'email'    => 'rina@eduflex.com',
             'password' => Hash::make('password'),
             'role'     => 'guru',
         ]);
 
         // Akun non-guru, untuk menguji penolakan akses
-        User::create([
+        User::firstOrCreate(['email' => 'siswa@eduflex.com'], [
             'name'     => 'Budi Santoso',
-            'email'    => 'siswa@eduflex.com',
             'password' => Hash::make('password'),
             'role'     => 'siswa',
         ]);

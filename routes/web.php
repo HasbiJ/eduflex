@@ -10,13 +10,20 @@ use App\Http\Controllers\TeacherProfileController;
 use App\Http\Controllers\LearningVideoController;
 use App\Http\Controllers\AssignmentController;
 
-// Halaman utama
+// =====================================
+// HALAMAN AWAL
+// =====================================
+
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// Authentication
+// =====================================
+// AUTHENTICATION
+// =====================================
+
 Route::middleware('guest')->group(function () {
+
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
@@ -25,17 +32,81 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])
         ->name('register');
 
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])
+        ->middleware('throttle:5,1');
 });
 
-// Route khusus Guru yang sudah login
+
+// =====================================
+// ROUTE KHUSUS ADMIN
+// =====================================
+
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::resource(
+            'users',
+            \App\Http\Controllers\Admin\UserController::class
+        )->except('show');
+
+        Route::resource(
+            'classes',
+            \App\Http\Controllers\Admin\SchoolClassController::class
+        )->except('show');
+
+        Route::resource(
+            'schedules',
+            \App\Http\Controllers\Admin\ScheduleController::class
+        )->except('show');
+
+        Route::post('/logout', [AuthController::class, 'logout'])
+            ->name('logout');
+    });
+
+
+// =====================================
+// ROUTE KHUSUS SISWA
+// =====================================
+
+Route::middleware('auth')
+    ->prefix('siswa')
+    ->name('siswa.')
+    ->group(function () {
+
+        Route::get('/jadwal', function () {
+
+            $user = auth()->user();
+
+            abort_unless($user->role === 'siswa', 403);
+
+            $schedules = \App\Models\Schedule::with('teacher')
+                ->where('school_class_id', $user->school_class_id)
+                ->orderByRaw("CASE hari WHEN 'Senin' THEN 1 WHEN 'Selasa' THEN 2 WHEN 'Rabu' THEN 3 WHEN 'Kamis' THEN 4 WHEN 'Jumat' THEN 5 ELSE 6 END")
+                ->orderBy('jam_mulai')
+                ->get();
+
+            return view('siswa.jadwal', compact('user', 'schedules'));
+
+        })->name('jadwal');
+
+        Route::post('/logout', [AuthController::class, 'logout'])
+            ->name('logout');
+    });
+
+
+// =====================================
+// ROUTE KHUSUS GURU
+// =====================================
+
 Route::middleware(['auth', 'guru'])->group(function () {
 
-    // Dashboard
+    // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // Logout
+    // LOGOUT
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 

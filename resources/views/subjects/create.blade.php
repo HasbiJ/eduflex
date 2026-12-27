@@ -15,20 +15,19 @@
         </div>
     @endif
 
-    {{-- enctype multipart wajib kalau form ada upload file --}}
     <form action="{{ route('subjects.store') }}" method="POST" enctype="multipart/form-data"
-          class="bg-white rounded-2xl shadow p-6 space-y-4">
+        class="bg-white rounded-2xl shadow p-6 space-y-4">
         @csrf
 
         <div>
             <label class="block text-sm font-bold mb-1">Nama Mata Pelajaran</label>
             <input type="text" name="name" value="{{ old('name') }}" placeholder="Contoh: Matematika"
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
         </div>
         <div>
             <label class="block text-sm font-bold mb-1">Nama Kelas</label>
             <input type="text" name="class_name" value="{{ old('class_name') }}" placeholder="Contoh: Class XI MIPA 1"
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
         </div>
         <div>
             <label class="block text-sm font-bold mb-1">Deskripsi</label>

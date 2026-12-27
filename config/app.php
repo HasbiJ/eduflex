@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // kode rahasia untuk daftar sebagai admin (diisi di .env)
+    'admin_code' => env('ADMIN_CODE'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

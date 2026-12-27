@@ -12,11 +12,22 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-    $middleware->alias([
-        'guru' => \App\Http\Middleware\GuruMiddleware::class,
-        'guru.api' => \App\Http\Middleware\EnsureGuruApi::class,
-    ]);
-})
+
+        // Alias middleware
+        $middleware->alias([
+            'guru' => \App\Http\Middleware\GuruMiddleware::class,
+            'guru.api' => \App\Http\Middleware\EnsureGuruApi::class,
+            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+        ]);
+
+        // Redirect pengguna yang sudah login sesuai role
+        $middleware->redirectUsersTo(fn ($request) => match ($request->user()->role) {
+            'admin' => '/admin/users',
+            'siswa' => '/siswa/jadwal',
+            default => '/dashboard',
+        });
+
+    })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
